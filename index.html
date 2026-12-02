@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muzo Data • Izhanzzz</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: rgba(12, 12, 14, 0.88);
+      --surface-solid: #0c0c0e;
+      --surface-elevated: #121216;
+      --surface-hover: #18181d;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hover: rgba(255, 255, 255, 0.24);
+      --text: #ffffff;
+      --text-silver: #e4e4e7;
+      --muted: #8b8b96;
+      --dim: #52525b;
+      --danger-bar: #991b1b;
+      --danger-text: #dc2626;
+      --danger-soft: rgba(153, 27, 27, 0.16);
+      --danger-border: rgba(220, 38, 38, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: ui-monospace, 'SFMono-Regular', 'Consolas', 'Courier New', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Interactive Background Layers */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #cursor-glow {
+      position: fixed;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.055) 0%,
+        rgba(228, 228, 231, 0.02) 38%,
+        transparent 70%
+      );
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      will-change: left, top;
+    }
+
+    /* Main Container */
+    .app {
+      position: relative;
+      z-index: 10;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Top Header Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-hover);
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Monochrome Buttons */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text-silver);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #e4e4e7;
+      border-color: #e4e4e7;
+      color: #000000;
+    }
+
+    .btn-danger-outline {
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+      background: transparent;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger-text);
+      color: #ef4444;
+    }
+
+    /* Hero Overview Panel */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      border-radius: 22px;
+      padding: 24px 26px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: minmax(230px, 280px) 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 22px 18px;
+        gap: 22px;
+      }
+    }
+
+    /* Left: Single Continuous Circular Progress Ring */
+    .ring-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .ring-mode-toggle {
+      display: inline-flex;
+      background: #000000;
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+
+    .ring-mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 500;
+      padding: 5px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .ring-mode-btn:hover {
+      color: var(--text);
+    }
+
+    .ring-mode-btn.active {
+      background: #ffffff;
+      color: #000000;
+      font-weight: 600;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-svg {
+      width: 190px;
+      height: 190px;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 11;
+      transition: stroke 0.35s ease;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke-width: 11;
+      stroke-linecap: round;
+      transition:
+        stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        stroke 0.4s ease,
+        filter 0.4s ease;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      padding: 0 22px;
+    }
+
+    .ring-label {
+      font-size: 0.63rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--muted);
+      max-width: 136px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .ring-pct {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1.05;
+      transition: color 0.35s ease;
+    }
+
+    .ring-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* Right: 2x2 Clean Stat Grid */
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .hero-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-tile {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 106px;
+    }
+
+    .stat-label {
+      font-size: 0.69rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stat-val {
+      font-size: 1.42rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .stat-sub-inline {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .stat-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 7px;
+    }
+
+    /* Demo Banner */
+    .demo-banner {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-hover);
+      color: var(--text-silver);
+      padding: 11px 16px;
+      border-radius: 13px;
+      font-size: 0.82rem;
+      margin-bottom: 16px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Search, Filter & Sort Toolbar */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      padding: 11px 14px;
+      border-radius: 14px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 190px;
+      max-width: 290px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: #000000;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      transition: border-color 0.16s ease;
+    }
+
+    .search-box input::placeholder {
+      color: var(--dim);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--border-hover);
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+    }
+
+    .pill.active {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #000000;
+      font-weight: 600;
+    }
+
+    .toolbar-right {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    select.select-ctrl {
+      background: #000000;
+      border: 1px solid var(--border);
+      color: var(--text-silver);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 0.79rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.16s ease;
+    }
+
+    select.select-ctrl:focus {
+      outline: none;
+      border-color: var(--border-hover);
+    }
+
+    /* Key Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 480px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 17px 19px;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.16s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.055),
+        transparent 58%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card:hover {
+      background: var(--surface-elevated);
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+
+    .card.pinned {
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .card.error {
+      border-color: var(--danger-border);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .acc-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .acc-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .badge {
+      font-size: 0.67rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-silver);
+      font-weight: 500;
+    }
+
+    .key-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .key-mask {
+      font-family: ui-monospace, 'SFMono-Regular', 'Consolas', monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .mini-btn {
+      background: var(--surface-elevated);
+      color: var(--text-silver);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    .mini-btn.pin.active {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+
+    .mini-btn.del:hover {
+      background: var(--danger-soft);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .credits-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .credits-num {
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .credits-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-meta strong {
+      color: var(--text-silver);
+      font-weight: 600;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 52px 24px;
+      background: var(--surface);
+      border: 1px dashed var(--border-hover);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+    }
+
+    .empty-state h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 9px;
+      color: var(--text);
+    }
+
+    .empty-state p {
+      color: var(--muted);
+      font-size: 0.86rem;
+      max-width: 460px;
+      margin: 0 auto 22px;
+      line-height: 1.55;
+    }
+
+    /* Modal (z-index: 100) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface-solid);
+      border: 1px solid var(--border-hover);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      animation: modalPop 0.16s ease;
+    }
+
+    @keyframes modalPop {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.06rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 16px;
+      background: #000000;
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 11px;
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 7px 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      font-family: inherit;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--muted);
+      border: none;
+      background: transparent;
+      transition: 0.14s ease;
+    }
+
+    .tab.active {
+      background: #ffffff;
+      color: #000000;
+      font-weight: 600;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: #000000;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      font-family: inherit;
+    }
+
+    textarea {
+      font-family: ui-monospace, 'SFMono-Regular', 'Consolas', monospace;
+      font-size: 0.8rem;
+      min-height: 130px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--border-hover);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .backup-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .danger-zone {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Toasts (z-index: 200) */
+    .toast-wrap {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-hover);
+      color: var(--text);
+      padding: 10px 15px;
+      border-radius: 11px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+      animation: toastIn 0.2s ease;
+    }
+
+    @keyframes toastIn {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Footer */
+    .footer-note {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .footer-link {
+      color: var(--text-silver);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+
+    .footer-link:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle Interactive Background -->
+  <canvas id="bg-canvas"></canvas>
+  <div id="cursor-glow"></div>
+
+  <!-- Main Dashboard -->
+  <div class="app">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">✦</div>
+        <div>
+          <h1>Muzo Data • Izhanzzz</h1>
+          <div class="subtitle">Unlimited API Keys • BitChord Lossless Quota Monitor</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="btn" id="best-addon-btn" onclick="copyBestAddon()" title="Copy BitChord Addon manifest URL for best active key">⚡ Best Addon</button>
+        <button type="button" class="btn" id="best-key-btn" onclick="copyBestKey()" title="Copy API key with most remaining credits">⚡ Best Key</button>
+        <button type="button" class="btn" onclick="openModal('single')">+ Add / Import</button>
+        <button type="button" class="btn" onclick="openModal('backup')">Backup</button>
+        <button type="button" class="btn btn-primary" id="refresh-btn" onclick="refreshAll()">↻ Refresh All</button>
+      </div>
+    </header>
+
+    <!-- Hero Overview Panel -->
+    <section class="hero">
+      <!-- Left: Combined Total Circular Progress Ring -->
+      <div class="ring-panel">
+        <div class="ring-mode-toggle" role="tablist" aria-label="Ring Mode">
+          <button type="button" class="ring-mode-btn active" id="mode-remaining" onclick="setRingMode('remaining')">Remaining</button>
+          <button type="button" class="ring-mode-btn" id="mode-used" onclick="setRingMode('used')">Used</button>
+        </div>
+
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 190 190" aria-label="Total Quota Usage Ring">
+            <circle class="ring-track" id="ring-track" cx="95" cy="95" r="78"></circle>
+            <circle class="ring-progress" id="ring-progress" cx="95" cy="95" r="78" stroke="hsl(142, 50%, 33%)"></circle>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-label" id="ring-label">TOTAL REMAINING</div>
+            <div class="ring-pct tabular" id="ring-pct">0%</div>
+            <div class="ring-sub tabular" id="ring-sub">0 / 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: 2x2 Clean Stat Grid -->
+      <div class="hero-stats">
+        <div class="stat-tile">
+          <div class="stat-label">Total Remaining</div>
+          <div class="stat-val tabular" id="total-rem">0 / 0</div>
+          <div class="stat-hint" id="last-updated">Waiting for sync...</div>
+        </div>
+
+        <div class="stat-tile">
+          <div class="stat-label">Used Today / Yesterday</div>
+          <div class="stat-val tabular" id="total-used">
+            0 <span class="stat-sub-inline">/ 0 yest</span>
+          </div>
+          <div class="stat-hint">Streams: Free &amp; Unlimited</div>
+        </div>
+
+        <div class="stat-tile">
+          <div class="stat-label">Reset In (00:00 UTC)</div>
+          <div class="stat-val mono" id="countdown">--:--:--</div>
+          <div class="stat-hint">5:30 AM Sri Lanka Time</div>
+        </div>
+
+        <div class="stat-tile">
+          <div class="stat-label">
+            <span>Pool Health</span>
+            <span class="tabular" id="pool-pct">0% available</span>
+          </div>
+          <div class="stat-val tabular">
+            <span id="active-count">0</span> <span class="stat-sub-inline">Active</span>
+          </div>
+          <div class="stat-hint" id="pool-sub">0 key(s) configured</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo Mode Banner -->
+    <div id="demo-banner" class="demo-banner">
+      <span><strong>Demo Mode Active:</strong> Previewing 8 sample accounts</span>
+      <button type="button" class="mini-btn" onclick="exitDemo()">Exit Demo</button>
+    </div>
+
+    <!-- Search, Filter & Sort Toolbar -->
+    <section class="toolbar">
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="Search account or key..." oninput="renderCards()" />
+      </div>
+
+      <div class="filter-pills">
+        <button type="button" class="pill active" data-filter="all" onclick="setFilter('all', this)">All</button>
+        <button type="button" class="pill" data-filter="available" onclick="setFilter('available', this)">Available</button>
+        <button type="button" class="pill" data-filter="low" onclick="setFilter('low', this)">Low / Empty</button>
+        <button type="button" class="pill" data-filter="offline" onclick="setFilter('offline', this)">Offline</button>
+      </div>
+
+      <div class="toolbar-right">
+        <select class="select-ctrl" id="sort-select" onchange="renderCards()" title="Sort accounts">
+          <option value="default">Sort: Pinned &amp; Default</option>
+          <option value="rem-desc">Sort: Most Remaining</option>
+          <option value="rem-asc">Sort: Least Remaining</option>
+          <option value="name-asc">Sort: Name (A–Z)</option>
+        </select>
+
+        <select class="select-ctrl" id="auto-refresh" onchange="setAutoRefresh()" title="Auto Refresh">
+          <option value="0">Auto: Off</option>
+          <option value="30">Auto: 30s</option>
+          <option value="60">Auto: 1m</option>
+          <option value="300">Auto: 5m</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Key Cards Grid -->
+    <main id="content"></main>
+
+    <!-- Footer -->
+    <footer class="footer-note">
+      <span>Izhanzzz Quota Hub • Keys saved privately in Browser Local Storage •</span>
+      <a class="footer-link" href="https://bitchord-addon.kouzu.in/" target="_blank" rel="noopener noreferrer">BitChord Addon Site ↗</a>
+    </footer>
+  </div>
+
+  <!-- Manage API Keys Modal -->
+  <div class="modal-backdrop" id="modal" onclick="if(event.target === this) closeModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modal-title">Manage API Keys</h2>
+        <button type="button" class="mini-btn" onclick="closeModal()" aria-label="Close">✕</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab active" id="tab-single" onclick="switchTab('single')">Single Key</button>
+        <button type="button" class="tab" id="tab-bulk" onclick="switchTab('bulk')">Bulk Import</button>
+        <button type="button" class="tab" id="tab-backup" onclick="switchTab('backup')">Backup / Restore</button>
+      </div>
+
+      <!-- Single Key -->
+      <div id="panel-single">
+        <input type="hidden" id="edit-index" value="-1" />
+        <label for="inp-name">Account Name</label>
+        <input type="text" id="inp-name" placeholder="e.g. Gmail 01 (Main)" />
+        <label for="inp-key">Muzo Data API Key</label>
+        <input type="text" id="inp-key" placeholder="muzo_live_..." />
+        <div class="modal-actions">
+          <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="saveSingleKey()">Save Key</button>
+        </div>
+      </div>
+
+      <!-- Bulk Import -->
+      <div id="panel-bulk" style="display:none;">
+        <label for="inp-bulk">Paste unlimited API keys (one per line, or <code>Name | key</code>)</label>
+        <textarea id="inp-bulk" placeholder="Gmail 1 | muzo_live_xxxx...&#10;Gmail 2 | muzo_live_yyyy...&#10;muzo_live_zzzz..."></textarea>
+        <div class="modal-actions">
+          <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="importBulkKeys()">Import All Keys</button>
+        </div>
+      </div>
+
+      <!-- Backup / Restore -->
+      <div id="panel-backup" style="display:none;">
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px; line-height:1.55;">
+          Export all your saved API keys to a JSON file, or restore a previous backup file.
+        </p>
+        <div class="backup-row">
+          <button type="button" class="btn btn-primary" onclick="exportBackup()">Download JSON Backup</button>
+          <button type="button" class="btn" onclick="document.getElementById('backup-file').click()">Restore JSON File</button>
+          <input type="file" id="backup-file" accept=".json" style="display:none" onchange="importBackup(event)" />
+        </div>
+        <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;" />
+        <div class="danger-zone">
+          <span style="font-size:0.78rem; color:var(--danger-text);">Danger Zone</span>
+          <button type="button" class="btn btn-danger-outline" id="clear-keys-btn" onclick="handleClearAllKeys()">Clear All Saved Keys</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-wrap" id="toasts"></div>
+
+  <script>
+    /* =========================================================================
+       1. CONSTANTS & STATE
+       ========================================================================= */
+    const STORAGE_KEY = "muzo_purple_hub_keys_v2";
+    const LEGACY_KEY = "muzo_quota_hub_keys_v1";
+    const API_URL = "https://data.kouzu.in/api/v1/user/usage";
+    const ADDON_BASE_URL = "https://bitchord-addon.kouzu.in";
+
+    const RING_RADIUS = 78;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+    let isDemo = false;
+    let currentFilter = "all";
+    let ringMode = "remaining"; // "remaining" | "used"
+    let latestResults = [];
+    let autoRefreshTimer = null;
+    let clearConfirmArmed = false;
+    let clearConfirmTimer = null;
+
+    let heroTotals = {
+      rem: 0,
+      used: 0,
+      yest: 0,
+      limit: 0,
+      okCount: 0
+    };
+
+    /* =========================================================================
+       2. SOFT CONTINUOUS GREEN-TO-RED COLOR SCALE
+       ========================================================================= */
+    function getHealthColors(healthPct) {
+      const p = Math.max(0, Math.min(100, Number(healthPct) || 0));
+      const ratio = p / 100;
+
+      // Soft green (142°) -> olive/amber -> crimson red (0°)
+      const hue = Math.round(ratio * 142);
+      const barSat = Math.round(68 - ratio * 18);   // Green: 50% (soft), Red: 68%
+      const barLight = Math.round(37 - ratio * 4);  // Green: 33%, Red: 37%
+      const textSat = Math.round(70 - ratio * 18);  // Green: 52%, Red: 70%
+      const textLight = Math.round(48 - ratio * 4); // Green: 44%, Red: 48%
+
+      return {
+        bar: `hsl(${hue}, ${barSat}%, ${barLight}%)`,
+        text: `hsl(${hue}, ${textSat}%, ${textLight}%)`,
+        glow: `hsla(${hue}, ${barSat}%, ${barLight}%, 0.18)`
+      };
+    }
+
+    /* =========================================================================
+       3. SUBTLE MOUSE-FOLLOWING BACKGROUND ANIMATION
+       ========================================================================= */
+    function initBackgroundAnimation() {
+      try {
+        const canvas = document.getElementById("bg-canvas");
+        const cursorGlow = document.getElementById("cursor-glow");
+        if (!canvas || !canvas.getContext) return;
+
+        const ctx = canvas.getContext("2d");
+        let width = (canvas.width = window.innerWidth);
+        let height = (canvas.height = window.innerHeight);
+        const mouse = { x: width / 2, y: height / 2, active: false };
+        let particles = [];
+        const shades = ["#ffffff", "#e4e4e7", "#d4d4d8", "#a1a1aa"];
+
+        function createParticles() {
+          const count = window.innerWidth < 768 ? 24 : 45;
+          particles = [];
+          for (let i = 0; i < count; i++) {
+            particles.push({
+              x: Math.random() * width,
+              y: Math.random() * height,
+              vx: (Math.random() - 0.5) * 0.36,
+              vy: (Math.random() - 0.5) * 0.36,
+              r: Math.random() * 1.3 + 0.7,
+              alpha: 0.2 + Math.random() * 0.14,
+              color: shades[i % shades.length]
+            });
+          }
+        }
+
+        window.addEventListener("resize", () => {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+          createParticles();
+        });
+
+        window.addEventListener("mousemove", (e) => {
+          mouse.x = e.clientX;
+          mouse.y = e.clientY;
+          mouse.active = true;
+          if (cursorGlow) {
+            cursorGlow.style.left = e.clientX + "px";
+            cursorGlow.style.top = e.clientY + "px";
+            cursorGlow.style.opacity = "1";
+          }
+        });
+
+        window.addEventListener("mouseleave", () => {
+          mouse.active = false;
+          if (cursorGlow) cursorGlow.style.opacity = "0";
+        });
+
+        function animate() {
+          ctx.clearRect(0, 0, width, height);
+
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+
+            if (p.x < 0 || p.x > width) p.vx *= -1;
+            if (p.y < 0 || p.y > height) p.vy *= -1;
+
+            if (mouse.active) {
+              const dx = mouse.x - p.x;
+              const dy = mouse.y - p.y;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 145 && dist > 1) {
+                const force = (145 - dist) / 145;
+                p.x -= (dx / dist) * force * 0.75;
+                p.y -= (dy / dist) * force * 0.75;
+
+                ctx.beginPath();
+                ctx.strokeStyle = `rgba(255, 255, 255, ${(force * 0.16).toFixed(3)})`;
+                ctx.lineWidth = 0.75;
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(mouse.x, mouse.y);
+                ctx.stroke();
+              }
+            }
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = p.alpha;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+
+            for (let j = i + 1; j < particles.length; j++) {
+              const q = particles[j];
+              const dx = p.x - q.x;
+              const dy = p.y - q.y;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 110) {
+                ctx.beginPath();
+                ctx.strokeStyle = `rgba(255, 255, 255, ${((1 - dist / 110) * 0.07).toFixed(3)})`;
+                ctx.lineWidth = 0.65;
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(q.x, q.y);
+                ctx.stroke();
+              }
+            }
+          }
+
+          requestAnimationFrame(animate);
+        }
+
+        createParticles();
+        animate();
+      } catch (err) {
+        console.warn("Background animation disabled:", err);
+      }
+    }
+
+    function cardSpotlight(e, card) {
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    }
+
+    /* =========================================================================
+       4. UTILITIES (STORAGE, CLIPBOARD, TOAST, COUNTDOWN)
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString();
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById("toasts");
+      if (!wrap) return;
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.22s ease";
+        setTimeout(() => el.remove(), 240);
+      }, 2400);
+    }
+
+    function loadSavedKeys() {
+      try {
+        let data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!data) {
+          const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY));
+          if (Array.isArray(legacy) && legacy.length > 0) {
+            data = legacy.map((item) => ({
+              name: item.name,
+              key: item.key,
+              pinned: false
+            }));
+            saveKeys(data);
+          }
+        }
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveKeys(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (err) {
+        console.warn("LocalStorage unavailable:", err);
+      }
+    }
+
+    function updateCountdown() {
+      const el = document.getElementById("countdown");
+      if (!el) return;
+      const now = new Date();
+      const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0));
+      const diff = Math.max(0, next - now);
+      const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      el.textContent = `${h}:${m}:${s}`;
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        onSuccess();
+      } catch {
+        showToast("Could not copy to clipboard");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyText(text, message = "Copied!") {
+      const done = () => showToast(message);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function buildAddonUrl(apiKey) {
+      return `${ADDON_BASE_URL}/${encodeURIComponent(String(apiKey).trim())}/manifest.json`;
+    }
+
+    function copyBestKey() {
+      const valid = latestResults.filter((r) => !r.error && r.remaining > 0);
+      if (valid.length === 0) {
+        showToast("No active key with remaining credits");
+        return;
+      }
+      valid.sort((a, b) => b.remaining - a.remaining);
+      const best = valid[0];
+      copyText(best.key, `Copied ${best.name} (${best.remaining} left)`);
+    }
+
+    function copyBestAddon() {
+      const valid = latestResults.filter((r) => !r.error && r.remaining > 0);
+      if (valid.length === 0) {
+        showToast("No active key with remaining credits");
+        return;
+      }
+      valid.sort((a, b) => b.remaining - a.remaining);
+      const best = valid[0];
+      copyText(buildAddonUrl(best.key), `Copied ${best.name} Addon (${best.remaining} left)`);
+    }
+
+    /* =========================================================================
+       5. COMBINED TOTAL CIRCULAR RING (ALWAYS ALL ACCOUNTS)
+       ========================================================================= */
+    function setRingMode(mode) {
+      if (ringMode === mode) return;
+      ringMode = mode;
+      const remBtn = document.getElementById("mode-remaining");
+      const usedBtn = document.getElementById("mode-used");
+      if (remBtn) remBtn.classList.toggle("active", mode === "remaining");
+      if (usedBtn) usedBtn.classList.toggle("active", mode === "used");
+      renderRing();
+    }
+
+    function renderRing() {
+      const trackEl = document.getElementById("ring-track");
+      const progressEl = document.getElementById("ring-progress");
+      const labelEl = document.getElementById("ring-label");
+      const pctEl = document.getElementById("ring-pct");
+      const subEl = document.getElementById("ring-sub");
+      if (!progressEl || !labelEl || !pctEl || !subEl) return;
+
+      const displayVal = ringMode === "used" ? heroTotals.used : heroTotals.rem;
+      const displayLimit = heroTotals.limit;
+      const labelText = ringMode === "used" ? "TOTAL USED" : "TOTAL REMAINING";
+
+      // Health % is based on total remaining quota across all keys (100% = soft green -> 0% = red)
+      const healthPct = displayLimit > 0
+        ? Math.max(0, Math.min(100, (heroTotals.rem / displayLimit) * 100))
+        : 0;
+
+      const displayPct = displayLimit > 0
+        ? Math.max(0, Math.min(100, Math.round((displayVal / displayLimit) * 100)))
+        : 0;
+
+      const ratio = displayLimit > 0
+        ? Math.max(0, Math.min(1, displayVal / displayLimit))
+        : 0;
+
+      const offset = RING_CIRCUMFERENCE * (1 - ratio);
+      const colors = getHealthColors(healthPct);
+
+      progressEl.setAttribute("stroke-dasharray", RING_CIRCUMFERENCE.toFixed(2));
+      progressEl.setAttribute("stroke-dashoffset", offset.toFixed(2));
+      progressEl.setAttribute("stroke", displayLimit > 0 ? colors.bar : "rgba(255, 255, 255, 0.08)");
+      progressEl.style.filter = displayLimit > 0 && ratio > 0 ? `drop-shadow(0 0 8px ${colors.glow})` : "none";
+
+      if (trackEl) {
+        trackEl.setAttribute(
+          "stroke",
+          displayLimit > 0 && heroTotals.rem === 0
+            ? "rgba(220, 38, 38, 0.28)"
+            : "rgba(255, 255, 255, 0.08)"
+        );
+      }
+
+      labelEl.textContent = labelText;
+      pctEl.textContent = `${displayPct}%`;
+      pctEl.style.color = displayLimit > 0 ? colors.text : "#ffffff";
+      subEl.textContent = `${fmtNum(displayVal)} / ${fmtNum(displayLimit)}`;
+    }
+
+    /* =========================================================================
+       6. DATA SYNC, HERO UPDATE & CARD RENDERING
+       ========================================================================= */
+    function updateHero(rem, used, yest, limit, okCount) {
+      heroTotals = { rem, used, yest, limit, okCount };
+
+      const remEl = document.getElementById("total-rem");
+      const usedEl = document.getElementById("total-used");
+      const activeEl = document.getElementById("active-count");
+      const pctEl = document.getElementById("pool-pct");
+      const subEl = document.getElementById("pool-sub");
+
+      if (remEl) remEl.textContent = `${fmtNum(rem)} / ${fmtNum(limit)}`;
+      if (usedEl) usedEl.innerHTML = `${fmtNum(used)} <span class="stat-sub-inline">/ ${fmtNum(yest)} yest</span>`;
+      if (activeEl) activeEl.textContent = String(okCount);
+
+      const healthPct = limit > 0 ? Math.round((rem / limit) * 100) : 0;
+      const colors = getHealthColors(healthPct);
+      if (pctEl) {
+        pctEl.textContent = `${healthPct}% available`;
+        pctEl.style.color = limit > 0 ? colors.text : "var(--muted)";
+      }
+      if (subEl) subEl.textContent = `${latestResults.length} key(s) configured`;
+
+      renderRing();
+    }
+
+    function startDemo() {
+      isDemo = true;
+      const banner = document.getElementById("demo-banner");
+      if (banner) banner.style.display = "flex";
+      refreshAll();
+    }
+
+    function exitDemo() {
+      isDemo = false;
+      const banner = document.getElementById("demo-banner");
+      if (banner) banner.style.display = "none";
+      refreshAll();
+    }
+
+    function togglePin(idx) {
+      if (isDemo) return;
+      const list = loadSavedKeys();
+      if (!list[idx]) return;
+      list[idx].pinned = !list[idx].pinned;
+      saveKeys(list);
+      const item = latestResults.find((r) => r.index === idx);
+      if (item) item.pinned = list[idx].pinned;
+      renderCards();
+      showToast(list[idx].pinned ? "Pinned to top" : "Unpinned");
+    }
+
+    function deleteKey(idx) {
+      if (isDemo) return;
+      const list = loadSavedKeys();
+      const removed = list.splice(idx, 1)[0];
+      saveKeys(list);
+      showToast(`Removed ${removed ? removed.name : "key"}`);
+      refreshAll();
+    }
+
+    function editKey(idx) {
+      if (isDemo) return;
+      const list = loadSavedKeys();
+      if (!list[idx]) return;
+      openModal("single");
+      const titleEl = document.getElementById("modal-title");
+      const editIdxEl = document.getElementById("edit-index");
+      const nameEl = document.getElementById("inp-name");
+      const keyEl = document.getElementById("inp-key");
+      if (titleEl) titleEl.textContent = "Edit API Key";
+      if (editIdxEl) editIdxEl.value = String(idx);
+      if (nameEl) nameEl.value = list[idx].name;
+      if (keyEl) keyEl.value = list[idx].key;
+    }
+
+    async function refreshAll() {
+      const content = document.getElementById("content");
+      const btn = document.getElementById("refresh-btn");
+      const lastUpdatedEl = document.getElementById("last-updated");
+      if (btn) btn.textContent = "↻ Syncing...";
+
+      let accounts = [];
+      if (isDemo) {
+        accounts = [
+          { name: "Main Hi-Res Account", key: "muzo_live_a8eeb4c5c52d444ca5041", pinned: true,  mock: { used: 0,   yest: 42,  limit: 200, streams: 18, label: "Forever" } },
+          { name: "Account 02 (Backup)", key: "muzo_live_f0298f5546e81647684c1", pinned: false, mock: { used: 24,  yest: 12,  limit: 200, streams: 9,  label: "Forever" } },
+          { name: "Account 03",          key: "muzo_live_e9b2e0822b26b3d31697c", pinned: false, mock: { used: 72,  yest: 80,  limit: 200, streams: 31, label: "Forever" } },
+          { name: "Account 04",          key: "muzo_live_be5246a279a2b0ac4467c", pinned: false, mock: { used: 56,  yest: 19,  limit: 100, streams: 14, label: "Forever" } },
+          { name: "Account 05",          key: "muzo_live_77c41d91a0e92345ab12f", pinned: false, mock: { used: 154, yest: 190, limit: 200, streams: 54, label: "Forever" } },
+          { name: "Account 06",          key: "muzo_live_91d82f12c9b04812cd34e", pinned: false, mock: { used: 188, yest: 155, limit: 200, streams: 62, label: "Forever" } },
+          { name: "Account 07",          key: "muzo_live_34a90b78e1f23456ef56a", pinned: false, mock: { used: 200, yest: 110, limit: 200, streams: 41, label: "Forever" } },
+          { name: "Account 08",          key: "muzo_live_55e12c89d0a12345ab78c", pinned: false, mock: { used: 16,  yest: 5,   limit: 200, streams: 4,  label: "Forever" } }
+        ];
+      } else {
+        accounts = loadSavedKeys();
+      }
+
+      if (accounts.length === 0) {
+        latestResults = [];
+        updateHero(0, 0, 0, 0, 0);
+        if (lastUpdatedEl) lastUpdatedEl.textContent = "Waiting for sync...";
+        if (btn) btn.textContent = "↻ Refresh All";
+        if (content) {
+          content.innerHTML = `
+            <div class="empty-state">
+              <h3>Welcome to Izhanzzz Quota Hub</h3>
+              <p>Add unlimited Muzo Data API keys to monitor combined daily usage, check remaining credits, and generate 1-click BitChord Addon links.</p>
+              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" onclick="openModal('bulk')">+ Bulk Import Keys</button>
+                <button type="button" class="btn" onclick="openModal('single')">+ Add Single Key</button>
+                <button type="button" class="btn" onclick="startDemo()">Preview Demo</button>
+              </div>
+            </div>`;
+        }
+        return;
+      }
+
+      if (content) {
+        content.innerHTML = `<div class="empty-state"><p style="margin:0;">Syncing ${accounts.length} API key(s) in parallel...</p></div>`;
+      }
+
+      const results = await Promise.all(
+        accounts.map(async (acc, idx) => {
+          if (acc.mock) {
+            const remaining = Math.max(0, acc.mock.limit - acc.mock.used);
+            return {
+              index: idx,
+              name: acc.name,
+              key: acc.key,
+              pinned: !!acc.pinned,
+              limit: acc.mock.limit,
+              used: acc.mock.used,
+              yesterday: acc.mock.yest,
+              remaining,
+              streams: acc.mock.streams,
+              validity: acc.mock.label
+            };
+          }
+
+          try {
+            const res = await fetch(API_URL, {
+              method: "GET",
+              headers: {
+                "X-API-Key": acc.key.trim(),
+                "Accept": "application/json"
+              }
+            });
+            const data = await res.json();
+            if (!res.ok || data.status !== "ok") {
+              throw new Error(data.message || `HTTP ${res.status}`);
+            }
+            const limit = Number(data.dailyLimit ?? 200);
+            const used = Number(data.usageToday ?? 0);
+            const yesterday = Number(data.usageYesterday ?? 0);
+            const remaining = Number(data.remainingToday ?? Math.max(0, limit - used));
+            const streams = Number(data.streamsTotal ?? 0);
+            const validity = data.validityLabel || "Active";
+            return {
+              index: idx,
+              name: acc.name,
+              key: acc.key.trim(),
+              pinned: !!acc.pinned,
+              limit,
+              used,
+              yesterday,
+              remaining,
+              streams,
+              validity
+            };
+          } catch (err) {
+            return {
+              index: idx,
+              name: acc.name,
+              key: acc.key.trim(),
+              pinned: !!acc.pinned,
+              error: err && err.message ? err.message : "Connection Failed"
+            };
+          }
+        })
+      );
+
+      latestResults = results;
+      let totalRem = 0;
+      let totalUsed = 0;
+      let totalYest = 0;
+      let totalLimit = 0;
+      let okCount = 0;
+
+      results.forEach((r) => {
+        if (!r.error) {
+          totalRem += r.remaining;
+          totalUsed += r.used;
+          totalYest += r.yesterday;
+          totalLimit += r.limit;
+          okCount++;
+        }
+      });
+
+      updateHero(totalRem, totalUsed, totalYest, totalLimit, okCount);
+      if (lastUpdatedEl) lastUpdatedEl.textContent = "Synced at " + new Date().toLocaleTimeString();
+      if (btn) btn.textContent = "↻ Refresh All";
+      renderCards();
+    }
+
+    function setFilter(filter, btnEl) {
+      currentFilter = filter;
+      document.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderCards();
+    }
+
+    function renderCards() {
+      const content = document.getElementById("content");
+      if (!content || latestResults.length === 0) return;
+
+      const searchEl = document.getElementById("search-input");
+      const sortEl = document.getElementById("sort-select");
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : "";
+      const sortBy = sortEl ? sortEl.value : "default";
+
+      const filtered = latestResults.filter((r) => {
+        const matchesQuery = !query || r.name.toLowerCase().includes(query) || r.key.toLowerCase().includes(query);
+        if (!matchesQuery) return false;
+
+        if (currentFilter === "available") return !r.error && r.remaining > 0;
+        if (currentFilter === "low") return !r.error && (r.limit > 0 ? r.remaining / r.limit <= 0.25 : true);
+        if (currentFilter === "offline") return !!r.error;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        if (sortBy === "rem-desc") return (b.remaining ?? -1) - (a.remaining ?? -1);
+        if (sortBy === "rem-asc") return (a.remaining ?? 999999) - (b.remaining ?? 999999);
+        if (sortBy === "name-asc") return a.name.localeCompare(b.name);
+        return a.index - b.index;
+      });
+
+      if (filtered.length === 0) {
+        content.innerHTML = `<div class="empty-state"><p style="margin:0;">No API keys match your current filter or search.</p></div>`;
+        return;
+      }
+
+      const html = filtered.map((r) => {
+        const safeName = escapeHtml(r.name);
+        const mask = escapeHtml(r.key.length > 16 ? `${r.key.slice(0, 11)}••••${r.key.slice(-4)}` : r.key);
+
+        if (r.error) {
+          return `
+            <div class="card error ${r.pinned ? "pinned" : ""}">
+              <div class="card-top" style="margin-bottom:0;">
+                <div>
+                  <div class="acc-header">
+                    <span class="acc-name">${safeName}</span>
+                  </div>
+                  <div class="credits-sub" style="color:var(--danger-text); margin-top:6px;">${escapeHtml(r.error)}</div>
+                  ${!isDemo ? `
+                    <div class="key-row">
+                      <button type="button" class="mini-btn" onclick="editKey(${r.index})">Edit</button>
+                      <button type="button" class="mini-btn del" onclick="deleteKey(${r.index})">Remove</button>
+                    </div>` : ""}
+                </div>
+                <div class="credits-right">
+                  <div class="credits-num" style="color:var(--danger-text); font-size:0.96rem;">Offline</div>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        const pct = r.limit > 0 ? Math.max(0, Math.min(100, Math.round((r.remaining / r.limit) * 100))) : 0;
+        const colors = getHealthColors(pct);
+
+        return `
+          <div class="card ${r.pinned ? "pinned" : ""}"
+               onmousemove="cardSpotlight(event, this)">
+            <div class="card-top">
+              <div>
+                <div class="acc-header">
+                  <span class="acc-name">${safeName}</span>
+                  <span class="badge">${r.limit} cap</span>
+                  <span class="badge">${escapeHtml(r.validity)}</span>
+                </div>
+                <div class="key-row">
+                  <span class="key-mask">${mask}</span>
+                  <button type="button" class="mini-btn" onclick="copyByIndex(${r.index})">Copy</button>
+                  <button type="button" class="mini-btn" onclick="copyAddonByIndex(${r.index})" title="Copy BitChord Addon manifest.json URL">Addon</button>
+                  ${!isDemo ? `
+                    <button type="button" class="mini-btn pin ${r.pinned ? "active" : ""}" onclick="togglePin(${r.index})" title="Pin to top">★</button>
+                    <button type="button" class="mini-btn" onclick="editKey(${r.index})" title="Edit">✎</button>
+                    <button type="button" class="mini-btn del" onclick="deleteKey(${r.index})" title="Delete">✕</button>
+                  ` : ""}
+                </div>
+              </div>
+              <div class="credits-right tabular">
+                <div class="credits-num" style="color:${colors.text};">${r.remaining} <span style="font-size:0.75rem;font-weight:500;color:var(--muted);">left</span></div>
+                <div class="credits-sub">${r.used} / ${r.limit} used</div>
+              </div>
+            </div>
+
+            <div class="bar-bg">
+              <div class="bar-fill" style="width:${pct}%; background:${colors.bar};"></div>
+            </div>
+
+            <div class="card-meta tabular">
+              <span>Yesterday: <strong>${r.yesterday}</strong> used</span>
+              <span>Streams: <strong>${r.streams}</strong></span>
+            </div>
+          </div>`;
+      }).join("");
+
+      content.innerHTML = `<div class="grid">${html}</div>`;
+    }
+
+    function copyByIndex(idx) {
+      const item = latestResults.find((r) => r.index === idx);
+      if (item) copyText(item.key, `Copied ${item.name}`);
+    }
+
+    function copyAddonByIndex(idx) {
+      const item = latestResults.find((r) => r.index === idx);
+      if (item) copyText(buildAddonUrl(item.key), `Copied ${item.name} Addon URL`);
+    }
+
+    function setAutoRefresh() {
+      if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+      }
+      const sel = document.getElementById("auto-refresh");
+      const secs = sel ? Number(sel.value) : 0;
+      if (secs > 0) {
+        autoRefreshTimer = setInterval(refreshAll, secs * 1000);
+        showToast(`Auto-refresh set to every ${secs}s`);
+      } else {
+        showToast("Auto-refresh disabled");
+      }
+    }
+
+    /* =========================================================================
+       7. MODAL, IMPORT & BACKUP / RESTORE
+       ========================================================================= */
+    function openModal(tab = "single") {
+      const titleEl = document.getElementById("modal-title");
+      const editIdxEl = document.getElementById("edit-index");
+      const nameEl = document.getElementById("inp-name");
+      const keyEl = document.getElementById("inp-key");
+      const modalEl = document.getElementById("modal");
+
+      if (titleEl) titleEl.textContent = "Manage API Keys";
+      if (editIdxEl) editIdxEl.value = "-1";
+      if (nameEl) nameEl.value = "";
+      if (keyEl) keyEl.value = "";
+
+      resetClearConfirm();
+      switchTab(tab);
+      if (modalEl) modalEl.classList.add("open");
+    }
+
+    function closeModal() {
+      resetClearConfirm();
+      const modalEl = document.getElementById("modal");
+      if (modalEl) modalEl.classList.remove("open");
+    }
+
+    function switchTab(tab) {
+      ["single", "bulk", "backup"].forEach((t) => {
+        const tabEl = document.getElementById("tab-" + t);
+        const panelEl = document.getElementById("panel-" + t);
+        if (tabEl) tabEl.classList.toggle("active", t === tab);
+        if (panelEl) panelEl.style.display = t === tab ? "block" : "none";
+      });
+    }
+
+    function saveSingleKey() {
+      const keyEl = document.getElementById("inp-key");
+      const nameEl = document.getElementById("inp-name");
+      const editIdxEl = document.getElementById("edit-index");
+
+      const key = keyEl ? keyEl.value.trim() : "";
+      if (!key) {
+        showToast("Please paste an API key");
+        return;
+      }
+
+      const list = loadSavedKeys();
+      const editIdx = editIdxEl ? Number(editIdxEl.value) : -1;
+      const name = (nameEl && nameEl.value.trim()) || `Account ${String(list.length + 1).padStart(2, "0")}`;
+
+      if (editIdx >= 0 && list[editIdx]) {
+        list[editIdx].name = name;
+        list[editIdx].key = key;
+        showToast(`Updated ${name}`);
+      } else {
+        list.push({ name, key, pinned: false });
+        showToast(`Added ${name}`);
+      }
+
+      saveKeys(list);
+      isDemo = false;
+      const banner = document.getElementById("demo-banner");
+      if (banner) banner.style.display = "none";
+      closeModal();
+      refreshAll();
+    }
+
+    function importBulkKeys() {
+      const bulkEl = document.getElementById("inp-bulk");
+      const raw = bulkEl ? bulkEl.value : "";
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (lines.length === 0) {
+        showToast("Paste at least one key");
+        return;
+      }
+
+      const list = loadSavedKeys();
+      let added = 0;
+
+      lines.forEach((line) => {
+        let name = "";
+        let key = line;
+        if (line.includes("|")) {
+          const parts = line.split("|");
+          name = parts[0].trim();
+          key = parts.slice(1).join("|").trim();
+        }
+        if (key && !list.some((item) => item.key === key)) {
+          const num = String(list.length + 1).padStart(2, "0");
+          list.push({ name: name || `Account ${num}`, key, pinned: false });
+          added++;
+        }
+      });
+
+      saveKeys(list);
+      if (bulkEl) bulkEl.value = "";
+      isDemo = false;
+      const banner = document.getElementById("demo-banner");
+      if (banner) banner.style.display = "none";
+      closeModal();
+      showToast(`Imported ${added} new key(s)`);
+      refreshAll();
+    }
+
+    function exportBackup() {
+      const list = loadSavedKeys();
+      if (list.length === 0) {
+        showToast("No saved keys to export");
+        return;
+      }
+      const blob = new Blob([JSON.stringify(list, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `izhanzzz-muzo-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON downloaded");
+    }
+
+    function importBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error("Invalid format");
+          const list = loadSavedKeys();
+          let count = 0;
+          parsed.forEach((item) => {
+            if (item && item.key && !list.some((x) => x.key === item.key)) {
+              list.push({
+                name: item.name || `Account ${String(list.length + 1).padStart(2, "0")}`,
+                key: String(item.key).trim(),
+                pinned: !!item.pinned
+              });
+              count++;
+            }
+          });
+          saveKeys(list);
+          isDemo = false;
+          const banner = document.getElementById("demo-banner");
+          if (banner) banner.style.display = "none";
+          closeModal();
+          showToast(`Restored ${count} key(s) from backup`);
+          refreshAll();
+        } catch {
+          showToast("Invalid backup JSON file");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function resetClearConfirm() {
+      clearConfirmArmed = false;
+      if (clearConfirmTimer) {
+        clearTimeout(clearConfirmTimer);
+        clearConfirmTimer = null;
+      }
+      const btn = document.getElementById("clear-keys-btn");
+      if (btn) btn.textContent = "Clear All Saved Keys";
+    }
+
+    function handleClearAllKeys() {
+      const btn = document.getElementById("clear-keys-btn");
+      if (!clearConfirmArmed) {
+        clearConfirmArmed = true;
+        if (btn) btn.textContent = "Confirm Clear All?";
+        clearConfirmTimer = setTimeout(resetClearConfirm, 4000);
+        return;
+      }
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      resetClearConfirm();
+      closeModal();
+      showToast("All saved keys cleared");
+      refreshAll();
+    }
+
+    /* =========================================================================
+       8. INITIALIZE ON DOM READY
+       ========================================================================= */
+    document.addEventListener("DOMContentLoaded", () => {
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      initBackgroundAnimation();
+      refreshAll();
+    });
+  </script>
+</body>
+</html>
