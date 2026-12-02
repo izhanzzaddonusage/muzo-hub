@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Muzo Data • Izhanzzz</title>
 
+  <!-- PWA App Install & Logo Icons -->
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Muzo Data" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -110,8 +119,8 @@
     }
 
     .brand-icon {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       background: var(--surface-solid);
       border: 1px solid var(--border-hover);
@@ -120,6 +129,15 @@
       color: var(--text);
       font-size: 1.05rem;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 5px;
+      display: block;
     }
 
     h1 {
@@ -909,7 +927,9 @@
     <!-- Top Header -->
     <header class="topbar">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">✦</div>
+        <div class="brand-icon" aria-hidden="true">
+          <img src="./logo.png" alt="Muzo Data Logo" onerror="this.style.display='none'; this.parentElement.textContent='✦';" />
+        </div>
         <div>
           <h1>Muzo Data • Izhanzzz</h1>
           <div class="subtitle">Unlimited API Keys • BitChord Lossless Quota Monitor</div>
@@ -917,6 +937,7 @@
       </div>
 
       <div class="top-actions">
+        <button type="button" class="btn" id="install-app-btn" onclick="triggerAppInstall()" style="display:none;" title="Install as an App">⬇ Install App</button>
         <button type="button" class="btn" id="best-addon-btn" onclick="copyBestAddon()" title="Copy BitChord Addon manifest URL for best active key">⚡ Best Addon</button>
         <button type="button" class="btn" id="best-key-btn" onclick="copyBestKey()" title="Copy API key with most remaining credits">⚡ Best Key</button>
         <button type="button" class="btn" onclick="openModal('single')">+ Add / Import</button>
@@ -1106,6 +1127,7 @@
     let autoRefreshTimer = null;
     let clearConfirmArmed = false;
     let clearConfirmTimer = null;
+    let deferredInstallPrompt = null;
 
     let heroTotals = {
       rem: 0,
@@ -1114,6 +1136,34 @@
       limit: 0,
       okCount: 0
     };
+
+    /* =========================================================================
+       PWA INSTALL HANDLER
+       ========================================================================= */
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const installBtn = document.getElementById("install-app-btn");
+      if (installBtn) installBtn.style.display = "inline-flex";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const installBtn = document.getElementById("install-app-btn");
+      if (installBtn) installBtn.style.display = "none";
+      showToast("App installed!");
+    });
+
+    async function triggerAppInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === "accepted") {
+        deferredInstallPrompt = null;
+        const installBtn = document.getElementById("install-app-btn");
+        if (installBtn) installBtn.style.display = "none";
+      }
+    }
 
     /* =========================================================================
        2. SOFT CONTINUOUS GREEN-TO-RED COLOR SCALE
@@ -1408,7 +1458,6 @@
       const displayLimit = heroTotals.limit;
       const labelText = ringMode === "used" ? "TOTAL USED" : "TOTAL REMAINING";
 
-      // Health % is based on total remaining quota across all keys (100% = soft green -> 0% = red)
       const healthPct = displayLimit > 0
         ? Math.max(0, Math.min(100, (heroTotals.rem / displayLimit) * 100))
         : 0;
